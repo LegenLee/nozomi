@@ -1,6 +1,6 @@
 import { createApp } from "vue";
+import { rio } from "./plugins/rio.ts";
 import { router } from "./plugins/router.ts";
-import { vuetify } from "./plugins/vuetify.ts";
 import App from "./App.vue";
 
-createApp(App).use(router).use(vuetify).mount("#app");
+createApp(App).use(rio).use(router).mount("#app");

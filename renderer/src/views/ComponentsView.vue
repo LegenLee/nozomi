@@ -1,319 +1,489 @@
 <script setup lang="ts">
 import {
+  mdiAccountMultipleOutline,
+  mdiAccountOutline,
   mdiBellOutline,
-  mdiChartBoxOutline,
-  mdiClipboardText,
-  mdiClipboardTextOutline,
   mdiCogOutline,
   mdiDeleteOutline,
-  mdiFactory,
+  mdiDotsVertical,
+  mdiDownload,
+  mdiFolderOpenOutline,
+  mdiPlay,
   mdiPlus,
+  mdiStar,
+  mdiStarOutline,
 } from "@mdi/js";
-import { ref } from "vue";
-import BasicDialog from "../components/dialog/BasicDialog.vue";
-import NavigationRailItem from "../components/navigation-rail/NavigationRailItem.vue";
-import { baselineLight, toVuetifyColors } from "../theme/m3-scheme.ts";
+import { COLOR_ROLES, colorVar } from "@rio-m3e/tokens";
+import {
+  RioAssistChip,
+  RioBadge,
+  RioButton,
+  RioButtonGroup,
+  RioCard,
+  RioCardActions,
+  RioCardContent,
+  RioCardHeader,
+  RioChipSet,
+  RioCheckbox,
+  RioCircularProgress,
+  RioDatePicker,
+  RioDialog,
+  RioFilterChip,
+  RioIcon,
+  RioIconButton,
+  RioInputChip,
+  RioLinearProgress,
+  RioList,
+  RioListItem,
+  RioLoadingIndicator,
+  RioRadio,
+  RioRadioGroup,
+  RioRangeSlider,
+  RioSelect,
+  RioSelectOption,
+  RioSlider,
+  RioSuggestionChip,
+  RioSwitch,
+  RioTab,
+  RioTabGroup,
+  RioTabPanel,
+  RioTabs,
+  RioTextField,
+  RioThemeProvider,
+  RioTimeInput,
+  RioTimeScroll,
+  RioTooltip,
+  useSnackbar,
+} from "@rio-m3e/vue";
+import { computed, ref } from "vue";
 
-// Fixed renders of what the M3 theme, Vuetify defaults and SASS settings affect, for comparing
-// screenshots between changes. `?theme=light` or `?theme=dark` pins the theme.
+// Every Rio component the app may use, in fixed states, for comparing screenshots between
+// changes. `?theme=light` or `?theme=dark` pins the color scheme.
 const pinned = new URLSearchParams(location.search).get("theme");
-const theme = ref<"system" | "light" | "dark">(
+const scheme = ref<"system" | "light" | "dark">(
   pinned === "light" || pinned === "dark" ? pinned : "system",
 );
+const theme = computed(() => ({
+  colorScheme: scheme.value === "system" ? undefined : scheme.value,
+}));
 
-// Each swatch uses `bg-<color>`, so its text shows the paired `on-<color>`.
-const swatches = Object.keys(toVuetifyColors(baselineLight)).filter(
-  (name) => !name.startsWith("on-"),
-);
+const svg = (path: string) => ({ type: "svg", path }) as const;
 
-const buttonVariants = [
-  "elevated",
-  "flat",
-  "tonal",
-  "outlined",
-  "text",
-  "plain",
-] as const;
-const buttonSizes = [
-  "x-small",
-  "small",
-  "default",
-  "large",
-  "x-large",
-] as const;
-const chipVariants = ["tonal", "flat", "elevated", "outlined"] as const;
+const swatches = COLOR_ROLES.map((role) => {
+  const variable = colorVar(role);
+  return { role, variable, name: variable.replace("--rio-color-", "") };
+});
 
-// A past month, so the date picker never highlights today.
-const pickedDate = new Date(2026, 2, 15);
+const buttonVariants = ["filled", "tonal", "outlined", "elevated", "text"] as const;
+const buttonSizes = ["xsmall", "small", "medium", "large", "xlarge"] as const;
+const iconButtonVariants = ["filled", "tonal", "outlined", "standard"] as const;
+
+const favorite = ref(true);
+const channel = ref<"release" | "snapshot" | "beta">("release");
+
+const autoUpdate = ref(true);
+const showSnapshots = ref(false);
+const openLog = ref(true);
+const closeAfterLaunch = ref(false);
+const afterLaunch = ref<"keep" | "minimize" | "close">("minimize");
+const renderDistance = ref(12);
+const memory = ref<[number, number]>([2, 8]);
+
+const loaders = ref<string[]>(["fabric"]);
+const mods = ref(["Sodium", "Iris", "Mod Menu"]);
+
+const profileName = ref("기본");
+const javaPath = ref("");
+const jvmArgs = ref("-Xmx8G -XX:+Foo");
+const version = ref("1.21.4");
+
+const profile = ref("default");
+const tab = ref("installed");
+
+const snackbar = useSnackbar();
+function notifyDownloaded() {
+  void snackbar.show({ message: "1.21.4 다운로드를 마쳤습니다", action: "폴더 열기" });
+}
+
+const saveOpen = ref(false);
+const deleteOpen = ref(false);
+const noticeOpen = ref(false);
+
+// A past date, so the calendar never highlights today.
+const backupDate = ref<string | undefined>("2026-03-15");
+const backupTime = ref<string | undefined>("09:30");
 </script>
 
 <template>
-  <VThemeProvider
-    :theme="theme === 'system' ? undefined : theme"
-    with-background
-  >
-    <div class="regression">
-      <header class="regression__header">
-        <h1 class="text-headline-small">렌더 회귀 확인</h1>
-        <VBtnToggle v-model="theme" mandatory variant="outlined" size="small">
-          <VBtn value="system">시스템</VBtn>
-          <VBtn value="light">라이트</VBtn>
-          <VBtn value="dark">다크</VBtn>
-        </VBtnToggle>
+  <RioThemeProvider :theme>
+    <div class="page">
+      <header class="page__header">
+        <h1 class="page__title">컴포넌트</h1>
+        <RioButtonGroup
+          v-model="scheme"
+          variant="connected"
+          selection="single"
+          required
+          aria-label="색 구성"
+        >
+          <RioButton value="system">시스템</RioButton>
+          <RioButton value="light">라이트</RioButton>
+          <RioButton value="dark">다크</RioButton>
+        </RioButtonGroup>
       </header>
 
       <section>
-        <h2 class="text-title-medium">Navigation rail</h2>
-        <p class="text-body-small">
-          Ripple, hover, 포커스, 접힘·펼침 전환은 직접 눌러 확인
-        </p>
-        <div class="regression__row regression__row--top">
-          <div
-            v-for="expanded in [false, true]"
-            :key="String(expanded)"
-            class="regression__rail"
-            :class="{ 'regression__rail--expanded': expanded }"
+        <h2>색 역할</h2>
+        <div class="swatches">
+          <div v-for="swatch in swatches" :key="swatch.role" class="swatch">
+            <div class="swatch__color" :style="{ background: `var(${swatch.variable})` }" />
+            <span class="swatch__name">{{ swatch.name }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>버튼</h2>
+        <div class="row">
+          <RioButton v-for="variant in buttonVariants" :key="variant" :variant>
+            {{ variant }}
+          </RioButton>
+          <RioButton color="error">삭제</RioButton>
+          <RioButton disabled>비활성</RioButton>
+        </div>
+        <div class="row">
+          <RioButton v-for="size in buttonSizes" :key="size" :size>
+            <template #icon><RioIcon :icon="svg(mdiPlay)" /></template>
+            {{ size }}
+          </RioButton>
+        </div>
+        <div class="row">
+          <RioIconButton
+            v-for="variant in iconButtonVariants"
+            :key="variant"
+            :variant
+            :label="`새 인스턴스 (${variant})`"
           >
-            <NavigationRailItem
-              :expanded
-              active
-              label="작업지시"
-              :icon="mdiClipboardTextOutline"
-              :active-icon="mdiClipboardText"
+            <RioIcon :icon="svg(mdiPlus)" />
+          </RioIconButton>
+          <RioIconButton v-model:selected="favorite" label="즐겨찾기" variant="standard" toggle>
+            <RioIcon :icon="svg(mdiStarOutline)" />
+            <template #selected-icon><RioIcon :icon="svg(mdiStar)" /></template>
+          </RioIconButton>
+        </div>
+        <div class="row">
+          <RioButtonGroup
+            v-model="channel"
+            variant="connected"
+            selection="single"
+            required
+            aria-label="채널"
+          >
+            <RioButton value="release">릴리스</RioButton>
+            <RioButton value="snapshot">스냅샷</RioButton>
+            <RioButton value="beta">베타</RioButton>
+          </RioButtonGroup>
+        </div>
+      </section>
+
+      <section>
+        <h2>선택</h2>
+        <div class="row">
+          <label class="control"><RioSwitch v-model:selected="autoUpdate" />자동 업데이트</label>
+          <label class="control"><RioSwitch v-model:selected="showSnapshots" />스냅샷 표시</label>
+          <label class="control"><RioSwitch disabled />비활성</label>
+          <label class="control"><RioSwitch disabled selected />비활성 켜짐</label>
+        </div>
+        <div class="row">
+          <label class="control"><RioCheckbox v-model:selected="openLog" />로그 창 열기</label>
+          <label class="control">
+            <RioCheckbox v-model:selected="closeAfterLaunch" />실행 후 런처 닫기
+          </label>
+          <label class="control"><RioCheckbox indeterminate />일부 선택</label>
+          <label class="control"><RioCheckbox error />오류</label>
+        </div>
+        <RioRadioGroup v-model="afterLaunch" label="게임을 실행한 뒤" class="radios">
+          <label class="control"><RioRadio value="keep" />런처 유지</label>
+          <label class="control"><RioRadio value="minimize" />최소화</label>
+          <label class="control"><RioRadio value="close" />닫기</label>
+        </RioRadioGroup>
+        <div class="sliders">
+          <div class="field">
+            <label for="render-distance" class="field__label">렌더 거리</label>
+            <RioSlider
+              id="render-distance"
+              v-model="renderDistance"
+              :min="2"
+              :max="32"
+              value-indicator
             />
-            <NavigationRailItem :expanded label="설비" :icon="mdiFactory" />
-            <NavigationRailItem
-              :expanded
-              label="알람"
-              :icon="mdiBellOutline"
-              :badge="12"
-            />
-            <NavigationRailItem
-              :expanded
-              label="천 건"
-              :icon="mdiBellOutline"
-              :badge="1000"
-            />
-            <NavigationRailItem
-              :expanded
-              label="리포트"
-              :icon="mdiChartBoxOutline"
-              badge
-            />
-            <NavigationRailItem
-              :expanded
-              label="설정"
-              :icon="mdiCogOutline"
-              disabled
-            />
-            <NavigationRailItem
-              :expanded
-              active
-              disabled
-              label="비활성 선택"
-              :icon="mdiCogOutline"
-            />
-            <NavigationRailItem
-              :expanded
-              label="아주 긴 메뉴 이름 테스트"
-              :icon="mdiFactory"
+          </div>
+          <div class="field">
+            <span id="memory-label" class="field__label">
+              메모리 {{ memory[0] }}–{{ memory[1] }} GB
+            </span>
+            <RioRangeSlider
+              v-model="memory"
+              :min="1"
+              :max="16"
+              stops
+              value-indicator
+              :format="(value) => `${value} GB`"
+              aria-labelledby="memory-label"
             />
           </div>
         </div>
       </section>
 
       <section>
-        <h2 class="text-title-medium">Color roles</h2>
-        <div class="regression__swatches">
-          <div
-            v-for="name in swatches"
-            :key="name"
-            class="regression__swatch text-label-small"
-            :class="`bg-${name}`"
-          >
-            {{ name }}
-          </div>
+        <h2>칩, 배지</h2>
+        <div class="row">
+          <RioChipSet v-model="loaders" selection="multiple" aria-label="모드 로더">
+            <RioFilterChip value="fabric">Fabric</RioFilterChip>
+            <RioFilterChip value="forge">Forge</RioFilterChip>
+            <RioFilterChip value="neoforge">NeoForge</RioFilterChip>
+            <RioFilterChip value="quilt">Quilt</RioFilterChip>
+          </RioChipSet>
         </div>
-      </section>
-
-      <section>
-        <h2 class="text-title-medium">Buttons</h2>
-        <div class="regression__row">
-          <VBtn v-for="variant in buttonVariants" :key="variant" :variant>{{
-            variant
-          }}</VBtn>
-        </div>
-        <div class="regression__row">
-          <VBtn v-for="size in buttonSizes" :key="size" :size>{{ size }}</VBtn>
-        </div>
-        <div class="regression__row">
-          <VBtn
-            v-for="size in buttonSizes"
-            :key="size"
-            :size
-            :icon="mdiPlus"
-            :aria-label="size"
-          />
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-title-medium">Selection</h2>
-        <div class="regression__row">
-          <VSwitch label="꺼짐" hide-details />
-          <VSwitch label="켜짐" :model-value="true" hide-details />
-          <VSwitch label="비활성" disabled hide-details />
-          <VSwitch
-            label="비활성 켜짐"
-            disabled
-            :model-value="true"
-            hide-details
-          />
-          <VCheckbox label="해제" hide-details />
-          <VCheckbox label="체크" :model-value="true" hide-details />
-        </div>
-        <div class="regression__sliders">
-          <VSlider :model-value="40" thumb-label="always" hide-details />
-          <VRangeSlider :model-value="[20, 70]" hide-details />
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-title-medium">Chips, badges, fields</h2>
-        <div class="regression__row">
-          <VChip v-for="variant in chipVariants" :key="variant" :variant>{{
-            variant
-          }}</VChip>
-          <VBadge class="regression__badge" content="3"
-            ><VIcon :icon="mdiBellOutline"
-          /></VBadge>
-          <VBadge class="regression__badge" content="1000" max="999"
-            ><VIcon :icon="mdiBellOutline"
-          /></VBadge>
-          <VBadge class="regression__badge" dot
-            ><VIcon :icon="mdiBellOutline"
-          /></VBadge>
-        </div>
-        <div class="regression__row">
-          <VTextField label="outlined" model-value="값" hide-details />
-          <VTextField
-            label="filled"
-            variant="filled"
-            model-value="값"
-            hide-details
-          />
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-title-medium">Overlays</h2>
-        <div class="regression__row regression__row--top">
-          <div class="regression__tooltip">
-            <VTooltip
-              text="툴팁"
-              :model-value="true"
-              location="end"
-              :transition="false"
+        <div class="row">
+          <RioChipSet aria-label="빠른 작업">
+            <RioAssistChip>
+              <template #icon><RioIcon :icon="svg(mdiFolderOpenOutline)" /></template>
+              게임 폴더 열기
+            </RioAssistChip>
+            <RioAssistChip elevated>
+              <template #icon><RioIcon :icon="svg(mdiDownload)" /></template>
+              업데이트 확인
+            </RioAssistChip>
+          </RioChipSet>
+          <RioChipSet aria-label="추천 버전">
+            <RioSuggestionChip>1.21.4</RioSuggestionChip>
+            <RioSuggestionChip>1.20.1</RioSuggestionChip>
+          </RioChipSet>
+          <RioChipSet aria-label="설치한 모드">
+            <RioInputChip
+              v-for="mod in mods"
+              :key="mod"
+              @remove="mods = mods.filter((name) => name !== mod)"
             >
-              <template #activator="{ props }">
-                <span v-bind="props" class="text-body-medium">툴팁 기준</span>
-              </template>
-            </VTooltip>
-          </div>
-          <div class="regression__snackbar">
-            <VSnackbar
-              text="스낵바"
-              contained
-              :model-value="true"
-              :timeout="-1"
-              :transition="false"
-            />
-          </div>
+              {{ mod }}
+            </RioInputChip>
+          </RioChipSet>
+        </div>
+        <div class="row row--badges">
+          <RioBadge :value="3"><RioIcon :icon="svg(mdiBellOutline)" /></RioBadge>
+          <RioBadge :value="1000"><RioIcon :icon="svg(mdiBellOutline)" /></RioBadge>
+          <RioBadge><RioIcon :icon="svg(mdiBellOutline)" /></RioBadge>
+          <span class="control">새 버전 <RioBadge value="NEW" /></span>
         </div>
       </section>
 
       <section>
-        <h2 class="text-title-medium">Dialogs</h2>
-        <p class="text-body-small">열고 닫는 모션과 스크롤 구분선은 직접 열어 확인</p>
-        <div class="regression__row">
-          <BasicDialog
-            headline="작업지시를 저장할까요?"
-            text="저장하면 생산 계획에 바로 반영되고, 작업자 단말에도 전달됩니다."
-          >
-            <template #activator="{ props }">
-              <VBtn v-bind="props" variant="tonal">기본</VBtn>
-            </template>
-            <template #actions="{ close }">
-              <VBtn @click="close">취소</VBtn>
-              <VBtn @click="close">저장</VBtn>
-            </template>
-          </BasicDialog>
-          <BasicDialog
-            :icon="mdiDeleteOutline"
-            headline="설비를 삭제할까요?"
-            text="삭제한 설비의 가동 이력은 복구할 수 없습니다."
-          >
-            <template #activator="{ props }">
-              <VBtn v-bind="props" variant="tonal">hero 아이콘</VBtn>
-            </template>
-            <template #actions="{ close }">
-              <VBtn @click="close">취소</VBtn>
-              <VBtn @click="close">삭제</VBtn>
-            </template>
-          </BasicDialog>
-          <BasicDialog headline="사용 약관">
-            <template #activator="{ props }">
-              <VBtn v-bind="props" variant="tonal">긴 본문</VBtn>
-            </template>
-            <p v-for="n in 12" :key="n" class="mb-4">
-              {{ n }}. 본 시스템의 생산 데이터는 사내 보안 정책에 따라 관리되며, 승인된 사용자만 조회하고
-              수정할 수 있습니다. 작업 기록은 감사 목적으로 보관됩니다.
-            </p>
-            <template #actions="{ close }">
-              <VBtn @click="close">거절</VBtn>
-              <VBtn @click="close">동의</VBtn>
-            </template>
-          </BasicDialog>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-title-medium">Steppers, pickers</h2>
-        <VStepper :items="['완료', '진행', '대기']" :model-value="2" />
-        <div class="regression__row regression__row--top">
-          <VStepperVertical
-            :items="['첫 단계', '둘째 단계']"
-            :model-value="1"
+        <h2>입력 필드</h2>
+        <div class="row row--top">
+          <RioTextField v-model="profileName" label="프로필 이름" class="w-field" />
+          <RioTextField
+            v-model="javaPath"
+            variant="outlined"
+            label="자바 경로"
+            supporting-text="비워 두면 번들 자바를 씁니다"
+            class="w-field"
           />
-          <VTimePicker model-value="09:30" />
-          <VDatePicker :model-value="pickedDate" />
+          <RioTextField
+            v-model="jvmArgs"
+            label="JVM 인수"
+            error
+            error-text="알 수 없는 옵션: -XX:+Foo"
+            class="w-field"
+          />
+        </div>
+        <div class="row row--top">
+          <RioSelect v-model="version" label="게임 버전" class="w-field">
+            <RioSelectOption value="1.21.4" label="1.21.4" />
+            <RioSelectOption value="1.21.1" label="1.21.1" />
+            <RioSelectOption value="1.20.1" label="1.20.1" />
+            <RioSelectOption value="1.12.2" label="1.12.2" disabled />
+          </RioSelect>
+          <RioSelect v-model="version" variant="outlined" label="게임 버전" class="w-field">
+            <RioSelectOption value="1.21.4" label="1.21.4" />
+            <RioSelectOption value="1.21.1" label="1.21.1" />
+            <RioSelectOption value="1.20.1" label="1.20.1" />
+          </RioSelect>
+        </div>
+      </section>
+
+      <section>
+        <h2>진행 표시</h2>
+        <div class="progress">
+          <RioLinearProgress :value="0.62" aria-label="1.21.4 다운로드" />
+          <RioLinearProgress wavy :value="0.62" aria-label="1.21.4 다운로드" />
+          <RioLinearProgress aria-label="버전 목록 불러오는 중" />
+        </div>
+        <div class="row">
+          <RioCircularProgress :value="0.62" aria-label="에셋 확인" />
+          <RioCircularProgress wavy :value="0.62" aria-label="에셋 확인" />
+          <RioCircularProgress aria-label="로그인 중" />
+          <RioLoadingIndicator aria-label="불러오는 중" />
+          <RioLoadingIndicator contained aria-label="새로 고치는 중" />
+        </div>
+      </section>
+
+      <section>
+        <h2>카드, 목록, 탭</h2>
+        <div class="row row--top">
+          <RioCard variant="outlined" class="w-card">
+            <RioCardHeader headline="1.21.4" subhead="릴리스 · Fabric" :heading-level="3">
+              <template #trailing>
+                <RioIconButton label="더 보기" variant="standard">
+                  <RioIcon :icon="svg(mdiDotsVertical)" />
+                </RioIconButton>
+              </template>
+            </RioCardHeader>
+            <RioCardContent>모드 12개 · 마지막 실행 3일 전</RioCardContent>
+            <RioCardActions>
+              <RioButton variant="text">폴더</RioButton>
+              <RioButton>
+                <template #icon><RioIcon :icon="svg(mdiPlay)" /></template>
+                실행
+              </RioButton>
+            </RioCardActions>
+          </RioCard>
+          <RioCard variant="filled" class="w-card">
+            <RioCardHeader headline="1.20.1" subhead="릴리스 · Forge" :heading-level="3" />
+            <RioCardContent>모드 87개 · 한 번도 실행하지 않음</RioCardContent>
+          </RioCard>
+          <RioList v-model="profile" selection="single" required label="프로필" class="w-card">
+            <RioListItem value="default">
+              <template #leading><RioIcon :icon="svg(mdiAccountOutline)" /></template>
+              기본
+              <template #supporting>1.21.4 · Fabric</template>
+            </RioListItem>
+            <RioListItem value="modded">
+              <template #leading><RioIcon :icon="svg(mdiAccountMultipleOutline)" /></template>
+              모드팩
+              <template #supporting>1.20.1 · Forge</template>
+            </RioListItem>
+            <RioListItem value="vanilla" disabled>
+              <template #leading><RioIcon :icon="svg(mdiAccountOutline)" /></template>
+              바닐라
+              <template #supporting>설치되지 않음</template>
+            </RioListItem>
+          </RioList>
+        </div>
+        <RioTabGroup v-model="tab">
+          <RioTabs label="인스턴스 내용">
+            <RioTab value="installed" label="설치됨" />
+            <RioTab value="mods" label="모드" :badge="3" />
+            <RioTab value="resource-packs" label="리소스팩" />
+            <RioTab value="worlds" label="월드" disabled />
+          </RioTabs>
+          <RioTabPanel value="installed" class="tab-panel">설치된 버전 2개</RioTabPanel>
+          <RioTabPanel value="mods" class="tab-panel">업데이트할 모드 3개</RioTabPanel>
+          <RioTabPanel value="resource-packs" class="tab-panel">리소스팩 없음</RioTabPanel>
+          <RioTabPanel value="worlds" class="tab-panel">월드 없음</RioTabPanel>
+        </RioTabGroup>
+      </section>
+
+      <section>
+        <h2>오버레이</h2>
+        <p class="hint">툴팁은 가리키거나 포커스해서, 스낵바와 다이얼로그는 눌러서 확인</p>
+        <div class="row">
+          <RioTooltip text="설정">
+            <RioIconButton label="설정" variant="standard">
+              <RioIcon :icon="svg(mdiCogOutline)" />
+            </RioIconButton>
+          </RioTooltip>
+          <RioTooltip variant="rich" subhead="자동 백업">
+            <RioButton variant="outlined">백업</RioButton>
+            <template #content>월드를 실행할 때마다 백업을 하나 남깁니다.</template>
+            <template #actions><RioButton variant="text">설정 열기</RioButton></template>
+          </RioTooltip>
+          <RioButton variant="tonal" @click="notifyDownloaded">스낵바</RioButton>
+        </div>
+        <div class="row">
+          <RioButton variant="tonal" @click="saveOpen = true">기본</RioButton>
+          <RioButton variant="tonal" @click="deleteOpen = true">아이콘</RioButton>
+          <RioButton variant="tonal" @click="noticeOpen = true">긴 본문</RioButton>
+        </div>
+
+        <RioDialog v-model:open="saveOpen" headline="프로필을 저장할까요?">
+          저장하면 다음 실행부터 이 메모리와 JVM 인수를 씁니다.
+          <template #actions>
+            <RioButton variant="text" @click="saveOpen = false">취소</RioButton>
+            <RioButton variant="text" @click="saveOpen = false">저장</RioButton>
+          </template>
+        </RioDialog>
+        <RioDialog v-model:open="deleteOpen" headline="인스턴스를 삭제할까요?">
+          <template #icon><RioIcon :icon="svg(mdiDeleteOutline)" /></template>
+          1.20.1 인스턴스의 월드와 모드가 모두 지워집니다. 되돌릴 수 없습니다.
+          <template #actions>
+            <RioButton variant="text" @click="deleteOpen = false">취소</RioButton>
+            <RioButton variant="text" @click="deleteOpen = false">삭제</RioButton>
+          </template>
+        </RioDialog>
+        <RioDialog v-model:open="noticeOpen" headline="개인정보 안내">
+          <p v-for="n in 12" :key="n" class="dialog-paragraph">
+            {{ n }}. Nozomi는 계정 정보를 이 기기에만 저장하며, 다른 서비스나 서버로 보내지
+            않습니다. 로그인 토큰은 운영체제의 보안 저장소에 암호화해 보관합니다.
+          </p>
+          <template #actions>
+            <RioButton variant="text" @click="noticeOpen = false">닫기</RioButton>
+          </template>
+        </RioDialog>
+      </section>
+
+      <section>
+        <h2>날짜, 시간</h2>
+        <div class="row row--top">
+          <RioDatePicker v-model="backupDate" label="백업 날짜" class="w-field" />
+          <RioTimeInput v-model="backupTime" />
+          <RioTimeScroll v-model="backupTime" />
         </div>
       </section>
     </div>
-  </VThemeProvider>
+  </RioThemeProvider>
 </template>
 
 <style scoped>
-.regression {
+/* The provider draws no background, so a pinned scheme needs the page's own. */
+.page {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  max-width: 1200px;
+  min-height: 100%;
   padding: 24px;
+  background: var(--rio-color-surface);
+  color: var(--rio-color-on-surface);
 }
 
-.regression__header {
+.page__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-.regression h2 {
-  margin-bottom: 12px;
+.page__title {
+  margin: 0;
+  font: var(--rio-typescale-headline-small);
+  letter-spacing: var(--rio-typescale-headline-small-tracking);
 }
 
-.regression__row {
+h2 {
+  margin: 0 0 12px;
+  font: var(--rio-typescale-title-medium);
+  letter-spacing: var(--rio-typescale-title-medium-tracking);
+}
+
+.hint {
+  margin: -4px 0 12px;
+  color: var(--rio-color-on-surface-variant);
+  font: var(--rio-typescale-body-small);
+  letter-spacing: var(--rio-typescale-body-small-tracking);
+}
+
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -321,52 +491,88 @@ const pickedDate = new Date(2026, 2, 15);
   margin-bottom: 16px;
 }
 
-.regression__row--top {
+.row--top {
   align-items: flex-start;
 }
 
-.regression__rail {
-  width: 96px;
-  padding-block: 12px;
-  outline: 1px dashed rgb(var(--v-theme-outline-variant));
+/* Room for large badges, which reach past their icon. */
+.row--badges {
+  gap: 32px;
 }
 
-.regression__rail--expanded {
-  width: 220px;
-}
-
-.regression__swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+.control {
+  display: inline-flex;
+  align-items: center;
   gap: 4px;
 }
 
-.regression__swatch {
-  padding: 12px 8px;
-  outline: 1px solid rgb(var(--v-theme-outline-variant));
+.radios {
+  margin-bottom: 16px;
 }
 
-.regression__sliders {
+.swatches {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swatch__color {
+  height: 40px;
+  border-radius: 8px;
+  outline: 1px solid var(--rio-color-outline-variant);
+}
+
+.swatch__name {
+  font: var(--rio-typescale-label-small);
+  letter-spacing: var(--rio-typescale-label-small-tracking);
+}
+
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 24px;
-  /* Room for the pill slider's 44px value label above the track. */
-  padding-top: 48px;
+  /* Room for the value indicator, which rises above the handle. */
+  padding-top: 32px;
 }
 
-/* Room for large badges, which reach past their icon. */
-.regression__badge {
-  margin-inline-end: 24px;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-/* Room for the tooltip, which opens to the end of its anchor. */
-.regression__tooltip {
-  width: 200px;
+.field__label {
+  font: var(--rio-typescale-label-large);
+  letter-spacing: var(--rio-typescale-label-large-tracking);
 }
 
-.regression__snackbar {
-  position: relative;
-  width: 360px;
-  height: 72px;
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  margin-bottom: 16px;
+}
+
+.w-field {
+  inline-size: 280px;
+}
+
+.w-card {
+  inline-size: 320px;
+}
+
+.tab-panel {
+  padding: 16px 0;
+}
+
+.dialog-paragraph {
+  margin: 0 0 16px;
 }
 </style>

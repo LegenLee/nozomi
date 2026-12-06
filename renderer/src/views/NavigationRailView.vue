@@ -9,13 +9,11 @@ import {
   mdiCog,
   mdiCogOutline,
   mdiFactory,
-  mdiMenu,
-  mdiMenuOpen,
 } from "@mdi/js";
+import { RioIcon, RioNavigationRail, RioNavigationRailItem } from "@rio-m3e/vue";
 import { ref } from "vue";
-import NavigationRailItem from "../components/navigation-rail/NavigationRailItem.vue";
 
-const rail = ref(true);
+const expanded = ref(false);
 const selected = ref("orders");
 
 const items = [
@@ -23,62 +21,57 @@ const items = [
   { value: "equipment", label: "설비", icon: mdiFactory },
   { value: "alarms", label: "알람", icon: mdiBellOutline, activeIcon: mdiBell, badge: 12 },
   { value: "reports", label: "리포트", icon: mdiChartBoxOutline, activeIcon: mdiChartBox, badge: true },
-  { value: "settings", label: "설정", icon: mdiCogOutline, activeIcon: mdiCog, disabled: true },
+  { value: "settings", label: "설정", icon: mdiCogOutline, activeIcon: mdiCog },
 ];
 </script>
 
 <template>
-  <VNavigationDrawer class="rail-drawer" :rail="rail" permanent rail-width="96" width="220" border="0">
-    <div class="rail">
-      <VBtn
-        class="rail__menu"
-        :icon="rail ? mdiMenu : mdiMenuOpen"
-        variant="text"
-        size="small"
-        :aria-label="rail ? '메뉴 펼치기' : '메뉴 접기'"
-        @click="rail = !rail"
-      />
-      <NavigationRailItem
+  <div class="layout">
+    <RioNavigationRail v-model="selected" v-model:expanded="expanded" menu label="주 메뉴">
+      <RioNavigationRailItem
         v-for="item in items"
         :key="item.value"
+        :value="item.value"
         :label="item.label"
-        :icon="item.icon"
-        :active-icon="item.activeIcon"
         :badge="item.badge"
-        :disabled="item.disabled"
-        :active="selected === item.value"
-        :expanded="!rail"
-        @click="selected = item.value"
-      />
-    </div>
-  </VNavigationDrawer>
+      >
+        <RioIcon :icon="{ type: 'svg', path: item.icon }" />
+        <template v-if="item.activeIcon" #active-icon>
+          <RioIcon :icon="{ type: 'svg', path: item.activeIcon }" />
+        </template>
+      </RioNavigationRailItem>
+    </RioNavigationRail>
 
-  <VMain>
-    <div class="pa-6">
-      <h1 class="text-headline-small mb-2">Navigation rail</h1>
-      <p class="text-body-medium">선택: {{ selected }} · 레일: {{ rail ? "접힘" : "펼침" }}</p>
-    </div>
-  </VMain>
+    <main class="content">
+      <h1 class="content__title">Navigation rail</h1>
+      <p class="content__body">선택: {{ selected }} · 레일: {{ expanded ? "펼침" : "접힘" }}</p>
+    </main>
+  </div>
 </template>
 
-<style scoped lang="scss">
-@use "../styles/md3e/motion";
-
-/* Resize with the same spring as the rail items instead of Vuetify's 200ms drawer transition. */
-.rail-drawer {
-  transition-duration: motion.$spring-default-spatial-duration;
-  transition-timing-function: motion.$spring-default-spatial;
-}
-
-/* M3 rail container: 44dp top space, 40dp below the header. */
-.rail {
+<style scoped>
+/* The rail is a column of the layout, as high as the window; the content scrolls beside it. */
+.layout {
   display: flex;
-  flex-direction: column;
-  padding-top: 44px;
+  height: 100%;
 }
 
-/* Keeps the menu button on the same 48px center line as the item icons in both rail states. */
-.rail__menu {
-  margin: 0 0 40px 28px;
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 24px;
+}
+
+.content__title {
+  margin: 0 0 8px;
+  font: var(--rio-typescale-headline-small);
+  letter-spacing: var(--rio-typescale-headline-small-tracking);
+}
+
+.content__body {
+  margin: 0;
+  font: var(--rio-typescale-body-medium);
+  letter-spacing: var(--rio-typescale-body-medium-tracking);
 }
 </style>
