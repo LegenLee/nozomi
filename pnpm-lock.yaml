@@ -192,12 +192,9 @@ importers:
       '@mdi/js':
         specifier: ^7.4.47
         version: 7.4.47
-      '@rio-m3e/tokens':
-        specifier: ^0.8.3
-        version: 0.8.3
       '@rio-m3e/vue':
-        specifier: ^0.8.3
-        version: 0.8.3(vue@3.5.44(typescript@6.0.3))
+        specifier: ^0.10.0
+        version: 0.10.0(vue@3.5.44(typescript@6.0.3))
       vue:
         specifier: ^3.5.44
         version: 3.5.44(typescript@6.0.3)
@@ -373,17 +370,17 @@ packages:
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
 
-  '@rio-m3e/core@0.8.3':
-    resolution: {integrity: sha512-x8u9LxetPQkW7OkCP4EOE8lsxfomf999j5eeznRFvKM2jsSfLzQxLqcuMxkdAnwoZzQk2eGhJejBNPkFch7q/Q==}
+  '@rio-m3e/core@0.10.0':
+    resolution: {integrity: sha512-uQOdGrPKMXSenI3G8+l/CZT6rfquGrkNm2J/xFHqqaYc1ULwHxRCfwJHrYViaARRlAj7mFN8PUaLVB03bY/QjA==}
 
-  '@rio-m3e/styles@0.8.3':
-    resolution: {integrity: sha512-W1OJ/haCly4aaGVhzMQWIDFvQKGiMIAPXqDFzYZaCBOUb3DlS172QlpcTsbDTtCP1/2JAWvGAc8egq1eueHqbw==}
+  '@rio-m3e/styles@0.10.0':
+    resolution: {integrity: sha512-ZRgkYMegF/znjm6qq72B/Swh7hK36UzJU9PO3xPd0LLyD9QOwtbfwFnEKFK1t1Z59t9O85w8MJhI56vyxbR6zA==}
 
-  '@rio-m3e/tokens@0.8.3':
-    resolution: {integrity: sha512-UXbZBK6BoNVeK/Pr/CZLpqh5oK57eLhvjQAnGeYxlZMPYfX42BztulWCaIw28EYCbJy+7S5BJYPGfK2/uWELYw==}
+  '@rio-m3e/tokens@0.10.0':
+    resolution: {integrity: sha512-EIMJkWH3oYMhSdMyunMvKE28Hl5UGVNvZRCboHWeIft7z0tNAdCaGAtrtrvhmacgibPYTkeGgx2aVtg3MBzMBw==}
 
-  '@rio-m3e/vue@0.8.3':
-    resolution: {integrity: sha512-FV3Xgi1ma3upgdiAPfTPvjCYUkO2/afJFx60/K5w3JYaQPFMjAJDL2cUqW9nLzCWZi00MrbKyH06YtE/dSA5xg==}
+  '@rio-m3e/vue@0.10.0':
+    resolution: {integrity: sha512-AEI3CgLj9pDE6rU/QqQ6pe2sdZC1p77cHn2aFQjsLUPl62qV0zMSfcCFQuYgzKdxVCHqGmB0fC07vW5qg1wNTA==}
     peerDependencies:
       vue: ^3.5.0
 
@@ -1521,17 +1518,17 @@ snapshots:
     dependencies:
       quansync: 1.0.0
 
-  '@rio-m3e/core@0.8.3': {}
+  '@rio-m3e/core@0.10.0': {}
 
-  '@rio-m3e/styles@0.8.3': {}
+  '@rio-m3e/styles@0.10.0': {}
 
-  '@rio-m3e/tokens@0.8.3': {}
+  '@rio-m3e/tokens@0.10.0': {}
 
-  '@rio-m3e/vue@0.8.3(vue@3.5.44(typescript@6.0.3))':
+  '@rio-m3e/vue@0.10.0(vue@3.5.44(typescript@6.0.3))':
     dependencies:
-      '@rio-m3e/core': 0.8.3
-      '@rio-m3e/styles': 0.8.3
-      '@rio-m3e/tokens': 0.8.3
+      '@rio-m3e/core': 0.10.0
+      '@rio-m3e/styles': 0.10.0
+      '@rio-m3e/tokens': 0.10.0
       vue: 3.5.44(typescript@6.0.3)
 
   '@rolldown/binding-android-arm-eabi@1.2.15':

@@ -11,8 +11,7 @@
   "dependencies": {
     "@fontsource/google-sans-flex": "^5.3.2",
     "@mdi/js": "^7.4.47",
-    "@rio-m3e/tokens": "^0.8.3",
-    "@rio-m3e/vue": "^0.8.3",
+    "@rio-m3e/vue": "^0.10.0",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
   },

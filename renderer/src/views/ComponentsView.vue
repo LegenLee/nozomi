@@ -13,8 +13,9 @@ import {
   mdiStar,
   mdiStarOutline,
 } from "@mdi/js";
-import { COLOR_ROLES, colorVar } from "@rio-m3e/tokens";
 import {
+  COLOR_ROLES,
+  colorVar,
   RioAssistChip,
   RioBadge,
   RioButton,
@@ -166,7 +167,7 @@ const backupTime = ref<string | undefined>("09:30");
           >
             <RioIcon :icon="svg(mdiPlus)" />
           </RioIconButton>
-          <RioIconButton v-model:selected="favorite" label="즐겨찾기" variant="standard" toggle>
+          <RioIconButton v-model="favorite" label="즐겨찾기" variant="standard" toggle>
             <RioIcon :icon="svg(mdiStarOutline)" />
             <template #selected-icon><RioIcon :icon="svg(mdiStar)" /></template>
           </RioIconButton>
@@ -189,15 +190,15 @@ const backupTime = ref<string | undefined>("09:30");
       <section>
         <h2>선택</h2>
         <div class="row">
-          <label class="control"><RioSwitch v-model:selected="autoUpdate" />자동 업데이트</label>
-          <label class="control"><RioSwitch v-model:selected="showSnapshots" />스냅샷 표시</label>
+          <label class="control"><RioSwitch v-model="autoUpdate" />자동 업데이트</label>
+          <label class="control"><RioSwitch v-model="showSnapshots" />스냅샷 표시</label>
           <label class="control"><RioSwitch disabled />비활성</label>
-          <label class="control"><RioSwitch disabled selected />비활성 켜짐</label>
+          <label class="control"><RioSwitch disabled :model-value="true" />비활성 켜짐</label>
         </div>
         <div class="row">
-          <label class="control"><RioCheckbox v-model:selected="openLog" />로그 창 열기</label>
+          <label class="control"><RioCheckbox v-model="openLog" />로그 창 열기</label>
           <label class="control">
-            <RioCheckbox v-model:selected="closeAfterLaunch" />실행 후 런처 닫기
+            <RioCheckbox v-model="closeAfterLaunch" />실행 후 런처 닫기
           </label>
           <label class="control"><RioCheckbox indeterminate />일부 선택</label>
           <label class="control"><RioCheckbox error />오류</label>

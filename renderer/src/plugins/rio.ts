@@ -54,6 +54,9 @@ const typeface = '"Google Sans Flex", system-ui, sans-serif';
 
 export const rio = createRio({
   theme: {
+    /**
+     * @todo Change this ugly default M3 baseline color to the primary color of the CUTE and LOVELY Nozomi Tachibana from Blue Archive.
+     */
     sourceColor: "#6750a4",
     typefaces: { brand: typeface, plain: typeface },
   },
