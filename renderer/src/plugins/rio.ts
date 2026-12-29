@@ -60,5 +60,7 @@ export const rio = createRio({
     sourceColor: "#6750a4",
     typefaces: { brand: typeface, plain: typeface },
   },
+  utilities: true,
+  reset: true,
   icons,
 });

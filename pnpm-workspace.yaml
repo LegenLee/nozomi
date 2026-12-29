@@ -4,7 +4,7 @@ packages:
 allowBuilds:
   "@parcel/watcher": false
 minimumReleaseAgeExclude:
-  - "@rio-m3e/core@0.10.0"
-  - "@rio-m3e/styles@0.10.0"
-  - "@rio-m3e/tokens@0.10.0"
-  - "@rio-m3e/vue@0.10.0"
+  - "@rio-m3e/core@0.18.0"
+  - "@rio-m3e/styles@0.18.0"
+  - "@rio-m3e/tokens@0.18.0"
+  - "@rio-m3e/vue@0.18.0"

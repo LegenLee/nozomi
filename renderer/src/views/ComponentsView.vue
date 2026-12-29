@@ -16,7 +16,7 @@ import {
 import {
   COLOR_ROLES,
   colorVar,
-  RioAssistChip,
+  RioBaselineAssistChip,
   RioBadge,
   RioButton,
   RioButtonGroup,
@@ -43,7 +43,7 @@ import {
   RioSelect,
   RioSelectOption,
   RioSlider,
-  RioSuggestionChip,
+  RioBaselineSuggestionChip,
   RioSwitch,
   RioTab,
   RioTabGroup,
@@ -75,7 +75,13 @@ const swatches = COLOR_ROLES.map((role) => {
   return { role, variable, name: variable.replace("--rio-color-", "") };
 });
 
-const buttonVariants = ["filled", "tonal", "outlined", "elevated", "text"] as const;
+const buttonVariants = [
+  "filled",
+  "tonal",
+  "outlined",
+  "elevated",
+  "text",
+] as const;
 const buttonSizes = ["xsmall", "small", "medium", "large", "xlarge"] as const;
 const iconButtonVariants = ["filled", "tonal", "outlined", "standard"] as const;
 
@@ -103,7 +109,10 @@ const tab = ref("installed");
 
 const snackbar = useSnackbar();
 function notifyDownloaded() {
-  void snackbar.show({ message: "1.21.4 다운로드를 마쳤습니다", action: "폴더 열기" });
+  void snackbar.show({
+    message: "1.21.4 다운로드를 마쳤습니다",
+    action: "폴더 열기",
+  });
 }
 
 const saveOpen = ref(false);
@@ -137,7 +146,10 @@ const backupTime = ref<string | undefined>("09:30");
         <h2>색 역할</h2>
         <div class="swatches">
           <div v-for="swatch in swatches" :key="swatch.role" class="swatch">
-            <div class="swatch__color" :style="{ background: `var(${swatch.variable})` }" />
+            <div
+              class="swatch__color"
+              :style="{ background: `var(${swatch.variable})` }"
+            />
             <span class="swatch__name">{{ swatch.name }}</span>
           </div>
         </div>
@@ -167,7 +179,12 @@ const backupTime = ref<string | undefined>("09:30");
           >
             <RioIcon :icon="svg(mdiPlus)" />
           </RioIconButton>
-          <RioIconButton v-model="favorite" label="즐겨찾기" variant="standard" toggle>
+          <RioIconButton
+            v-model="favorite"
+            label="즐겨찾기"
+            variant="standard"
+            toggle
+          >
             <RioIcon :icon="svg(mdiStarOutline)" />
             <template #selected-icon><RioIcon :icon="svg(mdiStar)" /></template>
           </RioIconButton>
@@ -190,20 +207,32 @@ const backupTime = ref<string | undefined>("09:30");
       <section>
         <h2>선택</h2>
         <div class="row">
-          <label class="control"><RioSwitch v-model="autoUpdate" />자동 업데이트</label>
-          <label class="control"><RioSwitch v-model="showSnapshots" />스냅샷 표시</label>
+          <label class="control"
+            ><RioSwitch v-model="autoUpdate" />자동 업데이트</label
+          >
+          <label class="control"
+            ><RioSwitch v-model="showSnapshots" />스냅샷 표시</label
+          >
           <label class="control"><RioSwitch disabled />비활성</label>
-          <label class="control"><RioSwitch disabled :model-value="true" />비활성 켜짐</label>
+          <label class="control"
+            ><RioSwitch disabled :model-value="true" />비활성 켜짐</label
+          >
         </div>
         <div class="row">
-          <label class="control"><RioCheckbox v-model="openLog" />로그 창 열기</label>
+          <label class="control"
+            ><RioCheckbox v-model="openLog" />로그 창 열기</label
+          >
           <label class="control">
             <RioCheckbox v-model="closeAfterLaunch" />실행 후 런처 닫기
           </label>
           <label class="control"><RioCheckbox indeterminate />일부 선택</label>
           <label class="control"><RioCheckbox error />오류</label>
         </div>
-        <RioRadioGroup v-model="afterLaunch" label="게임을 실행한 뒤" class="radios">
+        <RioRadioGroup
+          v-model="afterLaunch"
+          label="게임을 실행한 뒤"
+          class="radios"
+        >
           <label class="control"><RioRadio value="keep" />런처 유지</label>
           <label class="control"><RioRadio value="minimize" />최소화</label>
           <label class="control"><RioRadio value="close" />닫기</label>
@@ -239,7 +268,11 @@ const backupTime = ref<string | undefined>("09:30");
       <section>
         <h2>칩, 배지</h2>
         <div class="row">
-          <RioChipSet v-model="loaders" selection="multiple" aria-label="모드 로더">
+          <RioChipSet
+            v-model="loaders"
+            selection="multiple"
+            aria-label="모드 로더"
+          >
             <RioFilterChip value="fabric">Fabric</RioFilterChip>
             <RioFilterChip value="forge">Forge</RioFilterChip>
             <RioFilterChip value="neoforge">NeoForge</RioFilterChip>
@@ -248,18 +281,20 @@ const backupTime = ref<string | undefined>("09:30");
         </div>
         <div class="row">
           <RioChipSet aria-label="빠른 작업">
-            <RioAssistChip>
-              <template #icon><RioIcon :icon="svg(mdiFolderOpenOutline)" /></template>
+            <RioBaselineAssistChip>
+              <template #icon
+                ><RioIcon :icon="svg(mdiFolderOpenOutline)"
+              /></template>
               게임 폴더 열기
-            </RioAssistChip>
-            <RioAssistChip elevated>
+            </RioBaselineAssistChip>
+            <RioBaselineAssistChip elevated>
               <template #icon><RioIcon :icon="svg(mdiDownload)" /></template>
               업데이트 확인
-            </RioAssistChip>
+            </RioBaselineAssistChip>
           </RioChipSet>
           <RioChipSet aria-label="추천 버전">
-            <RioSuggestionChip>1.21.4</RioSuggestionChip>
-            <RioSuggestionChip>1.20.1</RioSuggestionChip>
+            <RioBaselineSuggestionChip>1.21.4</RioBaselineSuggestionChip>
+            <RioBaselineSuggestionChip>1.20.1</RioBaselineSuggestionChip>
           </RioChipSet>
           <RioChipSet aria-label="설치한 모드">
             <RioInputChip
@@ -272,8 +307,12 @@ const backupTime = ref<string | undefined>("09:30");
           </RioChipSet>
         </div>
         <div class="row row--badges">
-          <RioBadge :value="3"><RioIcon :icon="svg(mdiBellOutline)" /></RioBadge>
-          <RioBadge :value="1000"><RioIcon :icon="svg(mdiBellOutline)" /></RioBadge>
+          <RioBadge :value="3"
+            ><RioIcon :icon="svg(mdiBellOutline)"
+          /></RioBadge>
+          <RioBadge :value="1000"
+            ><RioIcon :icon="svg(mdiBellOutline)"
+          /></RioBadge>
           <RioBadge><RioIcon :icon="svg(mdiBellOutline)" /></RioBadge>
           <span class="control">새 버전 <RioBadge value="NEW" /></span>
         </div>
@@ -282,7 +321,11 @@ const backupTime = ref<string | undefined>("09:30");
       <section>
         <h2>입력 필드</h2>
         <div class="row row--top">
-          <RioTextField v-model="profileName" label="프로필 이름" class="w-field" />
+          <RioTextField
+            v-model="profileName"
+            label="프로필 이름"
+            class="w-field"
+          />
           <RioTextField
             v-model="javaPath"
             variant="outlined"
@@ -305,7 +348,12 @@ const backupTime = ref<string | undefined>("09:30");
             <RioSelectOption value="1.20.1" label="1.20.1" />
             <RioSelectOption value="1.12.2" label="1.12.2" disabled />
           </RioSelect>
-          <RioSelect v-model="version" variant="outlined" label="게임 버전" class="w-field">
+          <RioSelect
+            v-model="version"
+            variant="outlined"
+            label="게임 버전"
+            class="w-field"
+          >
             <RioSelectOption value="1.21.4" label="1.21.4" />
             <RioSelectOption value="1.21.1" label="1.21.1" />
             <RioSelectOption value="1.20.1" label="1.20.1" />
@@ -333,7 +381,11 @@ const backupTime = ref<string | undefined>("09:30");
         <h2>카드, 목록, 탭</h2>
         <div class="row row--top">
           <RioCard variant="outlined" class="w-card">
-            <RioCardHeader headline="1.21.4" subhead="릴리스 · Fabric" :heading-level="3">
+            <RioCardHeader
+              headline="1.21.4"
+              subhead="릴리스 · Fabric"
+              :heading-level="3"
+            >
               <template #trailing>
                 <RioIconButton label="더 보기" variant="standard">
                   <RioIcon :icon="svg(mdiDotsVertical)" />
@@ -350,22 +402,38 @@ const backupTime = ref<string | undefined>("09:30");
             </RioCardActions>
           </RioCard>
           <RioCard variant="filled" class="w-card">
-            <RioCardHeader headline="1.20.1" subhead="릴리스 · Forge" :heading-level="3" />
+            <RioCardHeader
+              headline="1.20.1"
+              subhead="릴리스 · Forge"
+              :heading-level="3"
+            />
             <RioCardContent>모드 87개 · 한 번도 실행하지 않음</RioCardContent>
           </RioCard>
-          <RioList v-model="profile" selection="single" required label="프로필" class="w-card">
+          <RioList
+            v-model="profile"
+            selection="single"
+            required
+            label="프로필"
+            class="w-card"
+          >
             <RioListItem value="default">
-              <template #leading><RioIcon :icon="svg(mdiAccountOutline)" /></template>
+              <template #leading
+                ><RioIcon :icon="svg(mdiAccountOutline)"
+              /></template>
               기본
               <template #supporting>1.21.4 · Fabric</template>
             </RioListItem>
             <RioListItem value="modded">
-              <template #leading><RioIcon :icon="svg(mdiAccountMultipleOutline)" /></template>
+              <template #leading
+                ><RioIcon :icon="svg(mdiAccountMultipleOutline)"
+              /></template>
               모드팩
               <template #supporting>1.20.1 · Forge</template>
             </RioListItem>
             <RioListItem value="vanilla" disabled>
-              <template #leading><RioIcon :icon="svg(mdiAccountOutline)" /></template>
+              <template #leading
+                ><RioIcon :icon="svg(mdiAccountOutline)"
+              /></template>
               바닐라
               <template #supporting>설치되지 않음</template>
             </RioListItem>
@@ -378,16 +446,24 @@ const backupTime = ref<string | undefined>("09:30");
             <RioTab value="resource-packs" label="리소스팩" />
             <RioTab value="worlds" label="월드" disabled />
           </RioTabs>
-          <RioTabPanel value="installed" class="tab-panel">설치된 버전 2개</RioTabPanel>
-          <RioTabPanel value="mods" class="tab-panel">업데이트할 모드 3개</RioTabPanel>
-          <RioTabPanel value="resource-packs" class="tab-panel">리소스팩 없음</RioTabPanel>
+          <RioTabPanel value="installed" class="tab-panel"
+            >설치된 버전 2개</RioTabPanel
+          >
+          <RioTabPanel value="mods" class="tab-panel"
+            >업데이트할 모드 3개</RioTabPanel
+          >
+          <RioTabPanel value="resource-packs" class="tab-panel"
+            >리소스팩 없음</RioTabPanel
+          >
           <RioTabPanel value="worlds" class="tab-panel">월드 없음</RioTabPanel>
         </RioTabGroup>
       </section>
 
       <section>
         <h2>오버레이</h2>
-        <p class="hint">툴팁은 가리키거나 포커스해서, 스낵바와 다이얼로그는 눌러서 확인</p>
+        <p class="hint">
+          툴팁은 가리키거나 포커스해서, 스낵바와 다이얼로그는 눌러서 확인
+        </p>
         <div class="row">
           <RioTooltip text="설정">
             <RioIconButton label="설정" variant="standard">
@@ -396,15 +472,25 @@ const backupTime = ref<string | undefined>("09:30");
           </RioTooltip>
           <RioTooltip variant="rich" subhead="자동 백업">
             <RioButton variant="outlined">백업</RioButton>
-            <template #content>월드를 실행할 때마다 백업을 하나 남깁니다.</template>
-            <template #actions><RioButton variant="text">설정 열기</RioButton></template>
+            <template #content
+              >월드를 실행할 때마다 백업을 하나 남깁니다.</template
+            >
+            <template #actions
+              ><RioButton variant="text">설정 열기</RioButton></template
+            >
           </RioTooltip>
-          <RioButton variant="tonal" @click="notifyDownloaded">스낵바</RioButton>
+          <RioButton variant="tonal" @click="notifyDownloaded"
+            >스낵바</RioButton
+          >
         </div>
         <div class="row">
           <RioButton variant="tonal" @click="saveOpen = true">기본</RioButton>
-          <RioButton variant="tonal" @click="deleteOpen = true">아이콘</RioButton>
-          <RioButton variant="tonal" @click="noticeOpen = true">긴 본문</RioButton>
+          <RioButton variant="tonal" @click="deleteOpen = true"
+            >아이콘</RioButton
+          >
+          <RioButton variant="tonal" @click="noticeOpen = true"
+            >긴 본문</RioButton
+          >
         </div>
 
         <RioDialog v-model:open="saveOpen" headline="프로필을 저장할까요?">
@@ -418,17 +504,24 @@ const backupTime = ref<string | undefined>("09:30");
           <template #icon><RioIcon :icon="svg(mdiDeleteOutline)" /></template>
           1.20.1 인스턴스의 월드와 모드가 모두 지워집니다. 되돌릴 수 없습니다.
           <template #actions>
-            <RioButton variant="text" @click="deleteOpen = false">취소</RioButton>
-            <RioButton variant="text" @click="deleteOpen = false">삭제</RioButton>
+            <RioButton variant="text" @click="deleteOpen = false"
+              >취소</RioButton
+            >
+            <RioButton variant="text" @click="deleteOpen = false"
+              >삭제</RioButton
+            >
           </template>
         </RioDialog>
         <RioDialog v-model:open="noticeOpen" headline="개인정보 안내">
           <p v-for="n in 12" :key="n" class="dialog-paragraph">
-            {{ n }}. Nozomi는 계정 정보를 이 기기에만 저장하며, 다른 서비스나 서버로 보내지
-            않습니다. 로그인 토큰은 운영체제의 보안 저장소에 암호화해 보관합니다.
+            {{ n }}. Nozomi는 계정 정보를 이 기기에만 저장하며, 다른 서비스나
+            서버로 보내지 않습니다. 로그인 토큰은 운영체제의 보안 저장소에
+            암호화해 보관합니다.
           </p>
           <template #actions>
-            <RioButton variant="text" @click="noticeOpen = false">닫기</RioButton>
+            <RioButton variant="text" @click="noticeOpen = false"
+              >닫기</RioButton
+            >
           </template>
         </RioDialog>
       </section>
@@ -436,7 +529,11 @@ const backupTime = ref<string | undefined>("09:30");
       <section>
         <h2>날짜, 시간</h2>
         <div class="row row--top">
-          <RioDatePicker v-model="backupDate" label="백업 날짜" class="w-field" />
+          <RioDatePicker
+            v-model="backupDate"
+            label="백업 날짜"
+            class="w-field"
+          />
           <RioTimeInput v-model="backupTime" />
           <RioTimeScroll v-model="backupTime" />
         </div>
