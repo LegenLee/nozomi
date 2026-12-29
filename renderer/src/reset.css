@@ -1,0 +1,20 @@
+@layer reset {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    background: var(--rio-color-surface);
+    color: var(--rio-color-on-surface);
+    font: var(--rio-typescale-body-large);
+    letter-spacing: var(--rio-typescale-body-large-tracking);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
